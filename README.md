@@ -11,6 +11,8 @@ for the complete operation list, parameter constraints, and response schemas.
 - [User flows](USER-FLOWS.md) gives an overview of cross-module journeys.
 - [CRUD and data contracts](CRUD-AND-DATA.md) summarizes key write/read
   semantics, aggregate rules, and error handling.
+- [Seed and sample data](SEED-AND-SAMPLE-DATA.md) documents the reference seed
+  and sample records currently loaded in `sub60_dev`.
 
 ## Feature flow guides (all currently implemented modules)
 
