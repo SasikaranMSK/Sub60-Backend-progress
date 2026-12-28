@@ -13,6 +13,8 @@ for the complete operation list, parameter constraints, and response schemas.
   semantics, aggregate rules, and error handling.
 - [Seed and sample data](SEED-AND-SAMPLE-DATA.md) documents the reference seed
   and sample records currently loaded in `sub60_dev`.
+- [Mobile quick-unlock guide](MOBILE-QUICK-UNLOCK.md) covers Fingerprint, Face ID,
+  PIN, and Pattern authentication (`/api/auth/mobile`).
 
 ## Feature flow guides (all currently implemented modules)
 

@@ -8,10 +8,12 @@
 ### Flow A: Native / Mobile Token Sign-Up, Sign-In & Bootstrap
 1. Public sign-up: `POST /api/auth/self-register` (anonymous).
 2. Email verification link: `GET /api/auth/verify-email?userId=...&token=...` (anonymous) or resend via `POST /api/auth/resend-verification`.
-3. Sign in: `POST /api/auth/login-with-email` (email + password + optional `twoFactorCode`) or `POST /api/auth/login`.
+3. Sign in: `POST /api/auth/login-with-email` (email + password + optional `twoFactorCode`) or `POST /api/auth/login` (accepts **username**, **email**, or a linked **driver code** `fleet.drivers.external_reference` when `driver_user_id` is linked).
+4. Registration & user creation (`POST /api/auth/register`, `POST /api/auth/self-register`, `POST /api/auth/users`): ASP.NET Identity validation errors (e.g., invalid username characters, password rules) return `400 Bad Request` (`User.<IdentityErrorCode>`), and duplicate username/email returns `409 Conflict`.
 4. Bootstrap session: `GET /api/auth/me` and `GET /api/auth/permissions`.
 5. Rotate tokens: `POST /api/auth/refresh-token`.
-6. Sign out: `POST /api/auth/logout` or `POST /api/auth/logout-all`.
+6. Mobile quick-unlock (PIN, Pattern, Fingerprint, Face ID): see [Mobile Quick-Unlock Guide](MOBILE-QUICK-UNLOCK.md) (`/api/auth/mobile/*`).
+7. Sign out: `POST /api/auth/logout` or `POST /api/auth/logout-all`.
 
 ### Flow B: Browser Cookie + Antiforgery Session
 1. Sign in via `POST /api/auth/browser/login` (sets auth cookies).
@@ -74,6 +76,13 @@ Many administrative endpoints (`POST /api/auth/users`, role mutations, restricte
 | `POST` | `/roles/{roleName}/claims` | `roles.add_claim` + `auth.step-up` | Add role claim |
 | `DELETE` | `/roles/{roleName}/claims` | `roles.remove_claim` + `auth.step-up` | Remove role claim |
 | `GET` | `/roles/{roleName}/claims` | `roles.view_claims` | List role claims |
+| `POST` | `/mobile/passcode/setup` | Authenticated | Configure mobile PIN (4–8 digits) or Pattern (`0–8` nodes) |
+| `POST` | `/mobile/biometric/register` | Authenticated | Register hardware-backed ECDSA SPKI public key (Fingerprint / Face ID) |
+| `POST` | `/mobile/unlock/passcode` | Anonymous | Unlock mobile session with PIN or Pattern (5-attempt lockout) |
+| `POST` | `/mobile/biometric/challenge` | Anonymous | Request 60-second single-use biometric challenge |
+| `POST` | `/mobile/unlock/biometric` | Anonymous | Unlock mobile session with ECDSA-SHA256 signature |
+| `GET` | `/mobile/credentials` | Authenticated | List registered quick-unlock devices |
+| `DELETE` | `/mobile/credentials/{deviceId}` | Authenticated | Revoke quick-unlock (`?method=all\|passcode\|biometric`) |
 
 ---
 
