@@ -21,8 +21,9 @@ All tabular reports accept `?csv=true` for UTF-8 CSV export:
 - CO2 emissions (NGER / GLEC): `GET|POST /emissions/factors`, `POST /emissions/factors/{id}/verify`, `POST /emissions/calculate`, `GET /emissions`.
 - Cross-module audit search: `GET /audit` (keyset-paged, redacts sensitive fields).
 
-### Flow C: Governance, Privacy/NDB, Security & UX (`/api/governance`)
+### Flow C: Governance, Lookups, Privacy/NDB, Security & UX (`/api/governance`)
 - **Settings & Number Sequences**: `GET|PUT /settings`, `GET|POST /settings/sequences`, `POST /settings/sequences/{name}/allocate`.
+- **Lookup Lists & Versioning**: `GET /lookups`, `GET /lookups/versions`, `PUT /lookups/{listName}`, `POST /lookups/{listName}/bump`.
 - **Policy documents**: `GET /policies`, `GET /policies/me/pending`, `POST /policies`, `POST /{id}/publish`, `POST /{id}/accept`, `GET /{id}/acceptances`.
 - **OAIC Privacy / Backups / DR**: `/privacy/incidents` (`assess`, `contain`, `notify-oaic`, `close`), `/privacy/backups[/{id}/restore-test]`, `/privacy/dr-tests`.
 - **Security Centre & SSO**: `/security/classifications`, `/field-policies`, `/data-scopes`, `/role-scopes`, `/user-scopes`, `/sensitive-access-logs`, `/keys`, `/key-rotations`, `/sso-providers`, `/external-logins`.
@@ -61,6 +62,21 @@ All tabular reports accept `?csv=true` for UTF-8 CSV export:
   "distanceKm": 24.5,
   "distanceSource": "Odometer",
   "usePer100Km": 10.5
+}
+```
+
+### `PUT /api/governance/lookups/{listName}` -> Request (`UpsertLookupListRequest`)
+```json
+{
+  "kind": "Reference",
+  "sourceTable": "customers.service_types",
+  "audience": "Authenticated",
+  "permissionCodes": ["booking:read"],
+  "needsParent": false,
+  "needsAccount": false,
+  "cacheSeconds": 300,
+  "maxRows": 500,
+  "description": "Active courier service types"
 }
 ```
 

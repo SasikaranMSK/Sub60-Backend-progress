@@ -12,7 +12,7 @@ This guide documents all reference seed data and sample operational data current
    - `Finance`: [`FinanceReferenceSeeder.cs`](../../Modules/Finance/Shared/Infrastructure/FinanceReferenceSeeder.cs) (pay item types).
    - `Depot`: [`DepotReferenceSeeder.cs`](../../Modules/Depot/Shared/Infrastructure/DepotReferenceSeeder.cs) (default `BNE` depot & bays if empty).
    - `Reporting`: [`ReportingReferenceSeeder.cs`](../../Modules/Reporting/Shared/Infrastructure/ReportingReferenceSeeder.cs) (fuel/grid CO2 emission factors).
-   - `Governance`: [`GovernanceReferenceSeeder.cs`](../../Modules/Governance/Shared/Infrastructure/Data/GovernanceReferenceSeeder.cs) (branding, locales, sequences, data classifications, field policies).
+   - `Governance`: [`GovernanceReferenceSeeder.cs`](../../Modules/Governance/Shared/Infrastructure/Data/GovernanceReferenceSeeder.cs) (branding, locales, sequences, lookup lists, data classifications, field policies).
 2. **Legacy & Sample Dump Importer** — [`tools/Sub60.SqlDumpImporter`](../../tools/Sub60.SqlDumpImporter/Program.cs) importing `project files/Sub60Couriers_Complete_WithData.sql` (30,935 source rows) + fallback sample child rows (`driver_bank_accounts`, `vehicle_devices`, `account_billing_profiles`).
 3. **Booking → Job Sample Scenarios (`SMP-BKG-01` .. `SMP-BKG-06`)** — targeted SQL sample set across 5 real business accounts.
 
@@ -100,12 +100,18 @@ This guide documents all reference seed data and sample operational data current
 |---|---|---|---|
 | `depot` | `depots` / `depot_locations` | 10 / 1 | Depots (`BNE`, etc.) & bay locations |
 | `depot` | `containers` / `manifests` / `depot_transfers` / `depot_inventory` / `depot_alerts` | 10 each | Depot custody, containers, manifests, line-haul & alerts |
-| `finance` | `contractor_profiles` | 17 | Contractor ABN/GST profiles |
-| `finance` | `invoices` / `invoice_lines` | 10 / 10 | Sample invoices & lines |
-| `finance` | `job_costs` / `size_adjustments` / `pay_item_types` | 10 / 10 / 10 | Costing, size adjustment queue & pay item types |
-| `integrations` | `api_clients` / `carrier_quotes` / `carrier_bookings` | 10 / 10 / 10 | External API clients & carrier bookings |
+| `depot` | `container_movements` / `manifest_items` / `transfer_containers` / `transfer_legs` | 10 each | Container movements, manifest items & line-haul legs |
+| `finance` | `contractor_profiles` / `contractor_invoices` / `contractor_supers` | 17 / 10 / 10 | Contractor ABN/GST, RCTIs & super |
+| `finance` | `invoices` / `invoice_lines` / `invoice_runs` / `credit_notes` / `account_statements` | 10 each | Invoices, batch runs, credit notes & statements |
+| `finance` | `payments` / `credit_exceptions` / `expenses` / `accounting_sync_logs` / `tpar_lodgements` | 10 / 10 / 10 / 10 / 1 | Payments, credit exceptions, expenses & TPAR |
+| `finance` | `driver_earnings` / `driver_pay_items` / `driver_payments` / `driver_payment_adjustments` | 10 / 31 / 10 / 10 | Driver pay items, earnings & settlement batches |
+| `finance` | `job_costs` / `size_adjustments` / `pay_item_types` / `provider_invoices` / `cash_reconciliations` | 10 each | Costing, size adjustments, provider invoices & COD recon |
+| `integrations` | `api_clients` / `carrier_quotes` / `carrier_bookings` / `carrier_tracking_events` | 10 each | External API clients, carrier quotes & tracking |
+| `integrations` | `external_integrations` / `flight_statuses` / `import_batches` / `import_rows` / `import_errors` | 4 / 10 / 10 / 10 / 10 | Provider configs, flights & CSV import batches |
+| `integrations` | `intake_parses` / `webhook_subscriptions` / `webhook_deliveries` | 10 each | AI intake parses & webhook subscriptions/deliveries |
 | `reporting` | `emission_factors` / `job_emissions` | 5 / 10 | Verified fuel factors & CO2 snapshots |
-| `governance` | `company_branding` / `locales` / `sequences` / `field_policies` / `data_classification` / `policy_documents` | 1 / 2 / 13 / 3 / 5 / 10 | Platform defaults, sequences & policy docs |
+| `governance` | `lookup_lists` / `company_branding` / `locales` / `sequences` / `field_policies` / `data_classification` / `policy_documents` | 21 / 1 / 2 / 13 / 3 / 5 / 10 | Lookup registry, platform defaults, sequences & policy docs |
+| `governance` | `backup_runs` / `dr_tests` / `encryption_keys` / `key_rotation_jobs` / `privacy_incidents` / `role_data_scopes` / `sso_providers` | 10 / 10 / 10 / 10 / 10 / 12 / 10 | Privacy, DR, encryption keys, scopes & SSO providers |
 | `media` | `files` | 10 | Sample media file records |
 | `platform` | `mutation_receipts` | 9 | Idempotency audit receipts |
 
@@ -126,7 +132,6 @@ This guide documents all reference seed data and sample operational data current
 
 ## Tables Intentionally Empty Until Runtime Workflows Run
 
-The remaining tables start at `0` rows and are populated during live API/UI flows:
-- **Driver mobile & custody runtime**: `customers.booking_attachments`, `booking_piece_scans`, `piece_measurements`, `pickup_condition_attestations`, `recipient_identity_checks`, `recipient_otp_challenges`, `cash_on_delivery_orders`, `locker_reservations`, `nfc_tags`, `dispatch.driver_offers`, `driver_sync_events`, `driver_sync_conflicts`, `offline_grants`, `offline_packs`, `sync_batches`, `voice_commands`, `driver_conversations`, `driver_messages`.
-- **Finance execution**: `finance.payments`, `payment_sessions`, `credit_notes`, `account_statements`, `driver_earnings`, `driver_pay_items`, `driver_payments`, `expenses`, `tpar_lodgements`.
-- **Integrations & Governance runtime**: `integrations.webhook_subscriptions`, `webhook_deliveries`, `import_batches`, `intake_parses`, `intake_inbox_items`, `voice_sessions`, `governance.privacy_incidents`, `backup_runs`, `dr_tests`, `sensitive_access_log`.
+The remaining tables start at `0` rows and are populated during live API/UI flows (or because their dump sample rows had no matching parent IDs):
+- **Driver mobile & custody runtime**: `customers.booking_piece_scans`, `pickup_condition_attestations`, `recipient_identity_checks`, `recipient_otp_challenges`, `cash_on_delivery_orders`, `locker_reservations`, `nfc_tags`, `dispatch.driver_sync_events`, `driver_sync_conflicts`, `offline_grants`, `offline_packs`, `sync_batches`.
+- **Runtime-only sessions**: `finance.payment_sessions`, `integrations.intake_inbox_items`, `voice_sessions`, `reporting.daily_driver_stats`, `daily_ops_stats`, `governance.sensitive_access_log`, `policy_acceptances`, `user_preferences`.
